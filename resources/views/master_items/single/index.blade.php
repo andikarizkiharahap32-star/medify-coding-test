@@ -11,11 +11,38 @@
                 <div class="card-header">Master Item</div>
 
                 <div class="card-body">
-                    <table>
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Kode</th>
+                            <td>:</td>
+                            <td>{{$data->kode}}</td>
+                        </tr>
                         <tr>
                             <th>Nama</th>
                             <td>:</td>
                             <td>{{$data->nama}}</td>
+                        </tr>
+                        <tr>
+                            <th>Foto</th>
+                            <td>:</td>
+                            <td>
+                                @if(!empty($data->foto))
+                                <img src="{{ asset('storage/' . $data->foto) }}" alt="Foto Item" style="max-width: 200px; border-radius: 6px;">
+                                @else
+                                -
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Kategori</th>
+                            <td>:</td>
+                            <td>
+                                @if($data->kategoriItems && $data->kategoriItems->count() > 0)
+                                    {{ $data->kategoriItems->pluck('nama')->implode(', ') }}
+                                @else
+                                    -
+                                @endif
+                            </td>
                         </tr>
                         <tr>
                             <th>Harga Beli</th>
@@ -30,7 +57,7 @@
                         <tr>
                             <th>Harga Jual</th>
                             <td>:</td>
-                            <td>{{$data->harga_beli + $data->harga_beli * $data->laba / 100 }}</td>
+                            <td>{{ round($data->harga_beli + $data->harga_beli * $data->laba / 100) }}</td>
                         </tr>
                         <tr>
                             <th>Supplier</th>
