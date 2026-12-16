@@ -1,66 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Medify Coding Test - Master Items & Kategori Items
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen **Master Items** dan **Kategori Items** berbasis **Laravel 9 (PHP 8.2+)** dan **MySQL** untuk kebutuhan Coding Test Medify.
 
-## About Laravel
+## Fitur yang Diimplementasikan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. **Upload Foto pada CRUD Master Items**
+   - Penambahan kolom `foto` (nullable) pada tabel `master_items`.
+   - Upload & update gambar menggunakan Laravel Storage (`public/master_items`) beserta preview thumbnail pada halaman index, form edit, dan detail item.
+2. **Perbaikan Bug Filter Harga Min & Harga Max (`MasterItemsController@search`)**
+   - Memisahkan kondisi filter `hargamin` dan `hargamax` secara independen menggunakan `$request->filled(...)` sehingga pencarian tetap akurat saat hanya mengisi batas bawah, batas atas, atau keduanya.
+   - Menghapus delay `sleep(3)` dan memperbaiki generate `kode` menggunakan `withTrashed()->max('id') + 1` untuk mencegah duplikasi kode setelah soft delete.
+3. **CRUD Kategori Items (Relasi Many-to-Many dengan Master Items)**
+   - Tabel `kategori_items` (`kode`, `nama`, `softDeletes`) dan tabel pivot `kategori_item_master_item`.
+   - Halaman index dengan filter `kode` dan `nama`, form create/edit, serta halaman detail kategori yang menampilkan informasi kategori beserta daftar Master Items terkait.
+   - Pemilihan multi-kategori pada form CRUD Master Items (Eloquent `belongsToMany` + `sync()` + Eager Loading `with()`).
+   - Navigasi **Master Items** dan **Kategori Items** pada navbar.
+4. **Export PDF Detail Kategori (`barryvdh/laravel-dompdf`)**
+   - Tombol **Download PDF** pada halaman detail kategori (`/kategori-items/export-pdf/{id}`).
+   - Menampilkan nama kategori, kode kategori, tabel daftar item yang berelasi, serta tanggal & waktu cetak pada footer PDF.
+5. **Export Excel (`.xlsx`) Data Master Items**
+   - Tombol **Download Excel** pada halaman Master Items (`/master-items/export-excel`).
+   - Menghasilkan file `.xlsx` dengan kolom: `No`, `Nama kategori` (dipisahkan koma), `Nama items`, `Nama supplier`, `Harga`, `Laba`, dan `Harga jual`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Struktur Folder Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```text
+app/
+├── Http/Controllers/
+│   ├── MasterItemsController.php
+│   └── KategoriItemsController.php
+├── Models/
+│   ├── MasterItem.php
+│   └── KategoriItem.php
+└── Services/
+    └── SimpleXlsxExporter.php
+database/
+└── migrations/
+    └── 2026_12_16_000001_add_foto_and_kategori_items_tables.php
+resources/views/
+├── layouts/app.blade.php
+├── master_items/
+│   ├── index/ (index, filter, table, js)
+│   ├── form/  (index, form)
+│   └── single/ (index)
+└── kategori_items/
+    ├── index/ (index, filter, table, js)
+    ├── form/  (index, form)
+    ├── single/ (index)
+    └── pdf/   (single)
+routes/
+└── web.php
+```
 
-## Learning Laravel
+## Cara Menjalankan Secara Lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Prasyarat
+- PHP 8.2 / 8.3 (ekstensi `pdo_mysql`, `mbstring`, `gd`, `zip`)
+- Composer
+- MySQL 8.x
+- Node.js & NPM
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Langkah Setup
+```bash
+# 1. Clone repository (branch development)
+git clone -b development https://github.com/andikarizkiharahap32-star/medify-coding-test.git
+cd medify-coding-test
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# 2. Install dependencies
+composer install
+npm install && npm run build
 
-## Laravel Sponsors
+# 3. Konfigurasi environment
+cp .env.example .env
+php artisan key:generate
+# Sesuaikan DB_DATABASE, DB_USERNAME, dan DB_PASSWORD di file .env
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+# 4. Jalankan migrasi & storage link
+php artisan migrate
+php artisan storage:link
 
-### Premium Partners
+# 5. Jalankan server lokal
+php artisan serve
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Akses aplikasi melalui browser:
+- **Master Items:** `http://127.0.0.1:8000/master-items`
+- **Kategori Items:** `http://127.0.0.1:8000/kategori-items`
