@@ -86,3 +86,17 @@ php artisan serve
 Akses aplikasi melalui browser:
 - **Master Items:** `http://127.0.0.1:8000/master-items`
 - **Kategori Items:** `http://127.0.0.1:8000/kategori-items`
+
+## Dokumentasi & Preview Aplikasi
+
+### 1. Detail Master Item (Relasi Kategori, Foto, & Navbar)
+![Detail Master Item](docs/screenshots/master-item-detail.png)
+
+### 2. Daftar & Filter Kategori Items
+![Daftar Kategori Items](docs/screenshots/kategori-items-index.jpg)
+
+### 3. Hasil CRUD Kategori Items
+![CRUD Kategori Items](docs/screenshots/kategori-items-crud.png)
+
+### 4. Struktur Folder Proyek
+![Struktur Folder Proyek](docs/screenshots/project-structure.png)
