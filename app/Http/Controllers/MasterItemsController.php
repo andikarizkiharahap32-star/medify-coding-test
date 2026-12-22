@@ -13,7 +13,8 @@ class MasterItemsController extends Controller
 {
     public function index()
     {
-        return view('master_items.index.index');
+        $kategoris = KategoriItem::orderBy('nama')->get();
+        return view('master_items.index.index', compact('kategoris'));
     }
 
     public function search(Request $request)
@@ -39,6 +40,13 @@ class MasterItemsController extends Controller
 
         if ($request->filled('hargamax')) {
             $data_search->where('harga_beli', '<=', (int) $hargamax);
+        }
+
+        if ($request->filled('kategori_id')) {
+            $kategoriId = (int) $request->kategori_id;
+            $data_search->whereHas('kategoriItems', function ($query) use ($kategoriId) {
+                $query->where('kategori_items.id', $kategoriId);
+            });
         }
 
         $items = $data_search
