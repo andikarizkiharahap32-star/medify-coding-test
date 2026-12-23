@@ -1,4 +1,4 @@
-<form method="POST">
+<form method="POST" id="kategori-item-form">
     @csrf
     @if ($errors->any())
     <div class="alert alert-danger">
@@ -20,5 +20,21 @@
         <input type="text" class="form-control" name="nama" required value="{{ old('nama', $item->nama ?? '') }}">
     </div>
 
-    <button class="btn btn-primary mt-3">Submit</button>
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" id="btn-submit-kategori" class="btn btn-primary">Simpan</button>
+        <a href="{{ url('kategori-items') }}" class="btn btn-outline-secondary">Batal</a>
+    </div>
 </form>
+
+<script>
+    (function() {
+        var form = document.getElementById('kategori-item-form');
+        var btn = document.getElementById('btn-submit-kategori');
+        if (form && btn) {
+            form.addEventListener('submit', function() {
+                btn.disabled = true;
+                btn.textContent = 'Menyimpan...';
+            });
+        }
+    })();
+</script>

@@ -136,15 +136,20 @@ class MasterItemsController extends Controller
 
         $data_item->kategoriItems()->sync($request->input('kategori_ids', []));
 
-        return redirect('master-items');
+        $msg = $method == 'new'
+            ? 'Master Item "' . $data_item->nama . '" (' . $data_item->kode . ') berhasil ditambahkan.'
+            : 'Master Item "' . $data_item->nama . '" (' . $data_item->kode . ') berhasil diperbarui.';
+
+        return redirect('master-items')->with('success', $msg);
     }
 
     public function delete($id)
     {
         $item = MasterItem::findOrFail($id);
+        $nama = $item->nama;
         $item->kategoriItems()->detach();
         $item->delete();
-        return redirect('master-items');
+        return redirect('master-items')->with('success', 'Master Item "' . $nama . '" berhasil dihapus.');
     }
 
     public function exportExcel()

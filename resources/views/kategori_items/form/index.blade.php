@@ -4,8 +4,14 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ url('kategori-items') }}">Kategori Items</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ $method == 'new' ? 'Tambah Baru' : 'Edit Kategori' }}</li>
+                </ol>
+            </nav>
             <div class="form-group mb-2">
-                <a href="{{url('kategori-items')}}" class="btn btn-secondary">Kembali ke Daftar Kategori</a>
+                <a href="{{url('kategori-items')}}" class="btn btn-secondary btn-sm">← Kembali ke Daftar Kategori</a>
             </div>
             <div class="card">
                 @if($method == 'new')

@@ -73,16 +73,21 @@ class KategoriItemsController extends Controller
         $kategori->nama = $request->nama;
         $kategori->save();
 
-        return redirect('kategori-items');
+        $msg = $method == 'new'
+            ? 'Kategori "' . $kategori->nama . '" (' . $kategori->kode . ') berhasil ditambahkan.'
+            : 'Kategori "' . $kategori->nama . '" (' . $kategori->kode . ') berhasil diperbarui.';
+
+        return redirect('kategori-items')->with('success', $msg);
     }
 
     public function delete($id)
     {
         $kategori = KategoriItem::findOrFail($id);
+        $nama = $kategori->nama;
         $kategori->masterItems()->detach();
         $kategori->delete();
 
-        return redirect('kategori-items');
+        return redirect('kategori-items')->with('success', 'Kategori "' . $nama . '" berhasil dihapus.');
     }
 
     public function exportPdf($id)

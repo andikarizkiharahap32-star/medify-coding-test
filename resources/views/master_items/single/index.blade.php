@@ -4,8 +4,14 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ url('master-items') }}">Master Items</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Detail {{ $data->kode }}</li>
+                </ol>
+            </nav>
             <div class="form-group mb-2">
-                <a href="{{url('master-items')}}" class="btn btn-secondary">Kembali ke Daftar Item</a>
+                <a href="{{url('master-items')}}" class="btn btn-secondary btn-sm">← Kembali ke Daftar Item</a>
             </div>
             <div class="card">
                 <div class="card-header">Master Item</div>
@@ -47,17 +53,17 @@
                         <tr>
                             <th>Harga Beli</th>
                             <td>:</td>
-                            <td>{{$data->harga_beli}}</td>
+                            <td>Rp {{ number_format($data->harga_beli, 0, ',', '.') }}</td>
                         </tr>
                         <tr>
                             <th>Laba</th>
                             <td>:</td>
-                            <td>{{$data->laba}}</td>
+                            <td>{{$data->laba}}%</td>
                         </tr>
                         <tr>
                             <th>Harga Jual</th>
                             <td>:</td>
-                            <td>{{ round($data->harga_beli + $data->harga_beli * $data->laba / 100) }}</td>
+                            <td><strong>Rp {{ number_format(round($data->harga_beli + $data->harga_beli * $data->laba / 100), 0, ',', '.') }}</strong></td>
                         </tr>
                         <tr>
                             <th>Supplier</th>
